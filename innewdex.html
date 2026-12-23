@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0809;--velvet:#151012;--wine:#6b1426;--wine2:#3f0b17;--gold:#b89552;--gold2:#e3cb8f;--ivory:#f3ebda;--muted:#a99c88;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(120% 70% at 50% 0,#2a0d14 0,var(--ink) 60%,#060405 100%) fixed;color:var(--ivory);font:500 18px/1.45 "Cormorant Garamond",Amiri,Georgia,serif;font-variant-numeric:lining-nums}
+[hidden]{display:none!important}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:440px;margin:0 auto;padding:22px 18px 32px}
+h1{text-align:center;font-weight:500;font-size:30px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2);text-indent:.24em}
+.rule{display:flex;align-items:center;gap:10px;margin:8px auto 18px;width:180px;color:var(--gold)}
+.rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.rule i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold)}
+.msg{text-align:center;color:var(--muted);min-height:26px}
+.err{border:1px solid var(--wine);background:var(--wine2);color:var(--ivory);padding:10px 12px;border-radius:8px;margin-bottom:14px;text-align:center;font-size:16px}
+.btn{display:block;width:100%;padding:14px;border:1px solid var(--gold);border-radius:4px;background:linear-gradient(180deg,#7d1a2e,var(--wine2));color:var(--ivory);letter-spacing:.14em;text-transform:uppercase;font-size:16px;box-shadow:inset 0 0 0 3px rgba(11,8,9,.55),0 8px 22px rgba(0,0,0,.45)}
+.btn:disabled{opacity:.4;cursor:default}
+.link{color:var(--muted);text-decoration:underline;text-underline-offset:4px;font-size:15px;padding:8px}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.seat{border:1px solid var(--gold);border-radius:140px 140px 6px 6px;padding:44px 8px 22px;background:linear-gradient(170deg,var(--wine),#1b070c);font-size:27px}
+.seat small{display:block;font-size:14px;color:var(--gold2);min-height:21px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeebc"/><stop offset=".45" stop-color="#c9a457"/><stop offset=".75" stop-color="#8a6a2c"/><stop offset="1" stop-color="#e3cb8f"/></linearGradient>
+<linearGradient id="au2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#b08c42"/></linearGradient>
+</defs></svg>
+<main>
+<h1>Between Us</h1>
+<div class="rule" aria-hidden="true"><i></i></div>
+<div class="err" id="err" role="alert" hidden></div>
+<p class="msg" id="boot">Connecting…</p>
+
+<section id="lobby" hidden>
+<p class="msg">Your player ID</p>
+<p id="myId" style="text-align:center;word-break:break-all;user-select:all;border:1px solid var(--gold);border-radius:6px;padding:14px;margin:12px 0"></p>
+<button class="btn" id="copyId">Copy ID</button>
+<div class="foot"><button class="link" id="retry">Check again</button></div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border:1px solid rgba(184,149,82,.55);border-radius:6px;background:var(--velvet);padding:12px 6px;text-align:center}
+.who .n{font-size:21px}
+.who .s{font-size:46px;line-height:1.05;color:var(--gold2)}
+.who .st{font-size:14px;color:var(--muted);display:flex;gap:6px;justify-content:center;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--gold)}
+.who.ready .dot{background:var(--gold2);box-shadow:0 0 8px var(--gold2)}
+.who.ready .st{color:var(--gold2)}
+.mid{color:var(--muted);font-size:14px;letter-spacing:.14em;text-transform:uppercase;padding:0 8px}
+.mid b{display:block;font-weight:500;font-size:28px;color:var(--ivory)}
+.stage{margin-top:20px}
+textarea{width:100%;min-height:150px;resize:vertical;padding:16px;background:var(--ivory);color:#2a1216;border:1px solid var(--gold);border-radius:4px;box-shadow:inset 0 0 0 4px var(--ivory),inset 0 0 0 5px var(--gold);font-size:21px;margin-bottom:14px}
+textarea::placeholder{color:#8a7560}
+.hands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.hand{position:relative;overflow:hidden;border:1px solid var(--gold);border-radius:10px;background:radial-gradient(90% 70% at 50% 30%,#8a1d35,#4a0d1b 65%,#2a0710);box-shadow:inset 0 0 0 3px rgba(11,8,9,.35),0 8px 20px rgba(0,0,0,.5);padding:16px 4px 10px;font-size:17px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s,opacity .35s,filter .35s}
+.hand:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,240,200,.28) 50%,transparent 65%);transform:translateX(-110%)}
+.hand svg{display:block;margin:0 auto 6px;width:64px;height:64px;filter:drop-shadow(0 0 5px rgba(227,203,143,.35));transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .35s}
+.hands:has([aria-pressed=true]) .hand[aria-pressed=false]{opacity:.55;filter:saturate(.7)}
+.hand[aria-pressed=true]{border-color:var(--gold2);transform:translateY(-7px);box-shadow:inset 0 0 0 3px rgba(11,8,9,.35),0 0 0 1px var(--gold2),0 0 24px rgba(227,203,143,.55)}
+.hand[aria-pressed=true]:after{animation:shine .9s ease-out}
+.hand[aria-pressed=true] svg{transform:scale(1.12);animation:glow 1.8s ease-in-out infinite}
+.hand:active{transform:scale(.95)}
+@keyframes shine{to{transform:translateX(110%)}}
+@keyframes glow{50%{filter:drop-shadow(0 0 11px rgba(251,238,188,.85))}}
+.seal{width:96px;height:96px;border-radius:50%;margin:24px auto 14px;background:radial-gradient(circle at 35% 30%,#a3263f,var(--wine2) 70%);box-shadow:0 0 0 4px var(--wine2),0 12px 26px #000;display:grid;place-items:center;font-size:40px;color:var(--gold2);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.draw{text-align:center;color:var(--gold2);border-block:1px solid var(--gold);padding:8px;margin-bottom:14px}
+.foot{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+</style>
+<section id="game" hidden>
+<div class="board">
+<div class="who" id="w-moon"><div class="n">Moon</div><div class="s">0</div><div class="st"><span class="dot"></span><span></span></div></div>
+<div class="mid">Round<b id="round">1</b></div>
+<div class="who" id="w-thaer"><div class="n">Thaer</div><div class="s">0</div><div class="st"><span class="dot"></span><span></span></div></div>
+</div>
+
+<div class="stage">
+<div class="draw" id="draw" role="status" hidden></div>
+<form id="compose" hidden>
+<textarea id="q" dir="auto" maxlength="500" placeholder="Your question or challenge" aria-label="Your question or challenge"></textarea>
+<button class="btn" id="lockQ">Lock</button>
+</form>
+<div id="choose" hidden>
+<p class="msg">Your secret hand</p>
+<div class="hands">
+<button class="hand" data-c="rock" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="url(#au)" d="M9 40C6 33 11 26 16 22c4-7 11-12 20-11 6 0 9 5 14 8 6 4 9 11 8 18-1 6-4 11-11 13-8 3-19 4-27 1-6-2-9-6-11-11Z"/><path fill="#fff6d6" opacity=".55" d="M17 23c4-6 11-11 19-10l6 5-9 7-12 2Z"/><path fill="#5c4318" opacity=".45" d="M58 37c-1 6-4 11-11 13-8 3-19 4-27 1-5-2-8-5-10-9 9 4 20 4 29 1 8-2 15-4 19-6Z"/><path fill="none" stroke="#6d521f" stroke-width=".9" d="M16 23l5 4 12-2 9-7M33 25l5 11 12 4M21 27l-4 10 3 6M38 36l-7 5"/><g fill="#6d521f" opacity=".6"><circle cx="27" cy="33" r=".9"/><circle cx="46" cy="29" r="1.1"/><circle cx="25" cy="44" r=".7"/><circle cx="44" cy="44" r=".8"/></g></svg><span>Stone</span></button>
+<button class="hand" data-c="paper" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="url(#au2)" d="M15 7C24 5 31 9 41 7l11 12c-2 13 2 25 0 37-10-2-18 3-28 1-5-1-9-1-12 1 3-13-1-24 1-36 1-6 2-10 2-15Z"/><path fill="url(#au)" d="M41 7c1 5-1 9-2 13 4-2 9-1 13-1Z"/><path fill="none" stroke="#8a6a2c" stroke-width="1.1" stroke-linecap="round" d="M20 22c5-1 8 1 13 0M20 30c8-2 15 1 24-1M20 38c9-2 15 1 24-1M20 46c6-1 10 1 16 0"/></svg><span>Paper</span></button>
+<button class="hand" data-c="scissors" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="url(#au2)" d="M15 5c2 0 4 1 5 3l18 30-5 4L17 16c-3-4-4-8-2-11Z"/><path fill="url(#au)" d="M49 5c-2 0-4 1-5 3L26 38l5 4 16-26c3-4 4-8 2-11Z"/><g fill="none" stroke="url(#au)" stroke-width="4.5"><path d="M28 39c-2 4-4 4-7 5M36 39c2 4 4 4 7 5"/><ellipse cx="15" cy="50" rx="8" ry="9" transform="rotate(35 15 50)"/><ellipse cx="49" cy="50" rx="8" ry="9" transform="rotate(-35 49 50)"/></g><circle cx="32" cy="35" r="3.4" fill="url(#au2)" stroke="#6d521f"/><path d="M30.5 36.5l3-3" stroke="#6d521f" stroke-width=".9"/></svg><span>Scissors</span></button>
+</div>
+<button class="btn" id="lockC" disabled>Seal</button>
+</div>
+<div id="wait" hidden><div class="seal" aria-hidden="true">✦</div><p class="msg" id="waitText"></p></div>
+</div>
+
+
+</section>
+</main>
+
+<style>
+.veil{position:fixed;inset:0;z-index:5;background:rgba(7,4,5,.95);overflow-y:auto;padding:24px 18px 40px}
+.veil .in{max-width:400px;margin:0 auto;text-align:center}
+.vs{display:flex;justify-content:center;gap:28px;color:var(--muted);font-size:17px;margin-bottom:6px}
+.vs b{display:block;font-weight:500;font-size:24px;color:var(--ivory);text-transform:capitalize}
+.vs svg{display:block;width:58px;height:58px;margin:6px auto 2px;filter:drop-shadow(0 0 6px rgba(227,203,143,.45))}
+.title{font-size:32px;color:var(--gold2);margin:6px 0}
+.env{position:relative;width:min(300px,100%);height:190px;margin:128px auto 0;perspective:800px;animation:rise .7s ease-out both}
+.env>*{position:absolute;inset:0}
+.back{background:var(--wine2);border:1px solid var(--gold);border-radius:6px}
+.letter{inset:14px 20px;background:var(--ivory);border-radius:3px;z-index:1;animation:lift .9s 1.9s ease-in-out both}
+.front{z-index:2;background:linear-gradient(160deg,#7d1a2e,#4a0d1b);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:0 0 6px 6px;filter:drop-shadow(0 -1px 0 var(--gold))}
+.flap{z-index:3;height:60%;bottom:auto;transform-origin:top;background:linear-gradient(180deg,#8a2036,#5a1122);clip-path:polygon(0 0,100% 0,50% 100%);animation:flap .8s 1.1s ease-in-out both}
+.wax{inset:auto;left:calc(50% - 30px);top:82px;width:60px;height:60px;border-radius:50%;z-index:4;display:grid;place-items:center;font-size:26px;color:#3a2a10;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold) 55%,#7a5f2c);animation:wax .5s .8s ease-in both}
+.card{margin-top:-64px;position:relative;z-index:6;background:var(--ivory);color:#2a1216;border-radius:4px;padding:28px 22px;box-shadow:inset 0 0 0 6px var(--ivory),inset 0 0 0 7px var(--gold),0 20px 40px #000;font-size:25px;white-space:pre-wrap;overflow-wrap:anywhere;animation:card .9s 2.4s cubic-bezier(.2,.8,.2,1) both}
+#next{margin-top:22px;animation:fade .5s 3s both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes wax{to{opacity:0;transform:scale(1.7)}}
+@keyframes flap{49%{z-index:3}50%{z-index:0}to{transform:rotateX(180deg);z-index:0}}
+@keyframes lift{to{transform:translateY(-70px)}}
+@keyframes card{from{opacity:0;transform:translateY(-50px) scale(.8)}}
+@keyframes fade{from{opacity:0}}
+</style>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBykB9F5vDPsvnF0dEJFk-FoI27RGH2PiQ",
+  authDomain: "between-us-2f4ec.firebaseapp.com",
+  databaseURL: "https://between-us-2f4ec-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "between-us-2f4ec",
+  storageBucket: "between-us-2f4ec.firebasestorage.app",
+  messagingSenderId: "705908141034",
+  appId: "1:705908141034:web:0f3199abe9473cbe096093"
+};
+</script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id);
+const NAME = {moon:'Moon', thaer:'Thaer'}, WORD = {rock:'Stone', paper:'Paper', scissors:'Scissors'};
+const BEATS = {rock:'scissors', paper:'rock', scissors:'paper'};
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const art = c => { const s = document.querySelector('.hand[data-c="' + c + '"] svg'); return s ? s.cloneNode(true) : ''; };
+const fail = t => { $('err').textContent = t; $('err').hidden = false; };
+
+let uid, seat = null, root, game;
+try {
+  firebase.initializeApp(firebaseConfig);
+  uid = (await firebase.auth().signInAnonymously()).user.uid;
+  root = firebase.database().ref();
+  game = root.child('game');
+} catch (e) { $('boot').textContent = 'Cannot connect. Check your connection and that Anonymous sign-in is on.'; return; }
+
+/* The rules let each ID read only its own seat. */
+for (const s of ['moon','thaer']) {
+  try { if ((await root.child('allowed/' + s).once('value')).val() === uid) seat = s; } catch (e) {}
+}
+$('boot').hidden = true;
+if (!seat) {
+  $('lobby').hidden = false;
+  $('myId').textContent = uid;
+  $('copyId').onclick = async () => { try { await navigator.clipboard.writeText(uid); $('copyId').textContent = 'Copied'; } catch (e) { $('copyId').textContent = 'Press and hold the ID to copy'; } };
+  $('retry').onclick = () => location.reload();
+  return;
+}
+$('game').hidden = false;
+const other = seat === 'moon' ? 'thaer' : 'moon';
+
+let cur, history, online = {}, locked = {}, sealed = {}, drawn = null;
+let pick = null, busy = false, working = false, again = false, shown = null, roundRefs = [];
+const rr = p => game.child('rounds/' + cur + (p ? '/' + p : ''));
+const readError = () => fail('Firebase blocked reading. Check that the new rules are published.');
+const quiet = p => p.catch(() => {});
+
+function status(s) {
+  if (sealed[s]) return ['Ready', true];
+  if (locked[s]) return ['Locked', true];
+  if (s !== seat && !online[s]) return ['Away', false];
+  return ['Writing', false];
+}
+function render() {
+  if (cur === undefined || history === undefined) return;
+  const wins = {moon:0, thaer:0};
+  Object.values(history).forEach(w => wins[w]++);
+  $('round').textContent = Object.keys(history).length + (cur && history[cur] ? 0 : 1);
+  for (const k of ['moon','thaer']) {
+    const el = $('w-' + k), [label, ready] = status(k);
+    el.querySelector('.n').textContent = NAME[k] + (k === seat ? ' · you' : '');
+    el.querySelector('.s').textContent = wins[k];
+    el.querySelector('.st span:last-child').textContent = label;
+    el.classList.toggle('ready', ready);
+  }
+  $('compose').hidden = !!locked[seat];
+  $('choose').hidden = !locked[seat] || !!sealed[seat];
+  $('wait').hidden = !sealed[seat];
+  $('lockQ').disabled = busy || !cur || !$('q').value.trim();
+  $('lockC').disabled = busy || !pick;
+  document.querySelectorAll('.hand').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === pick));
+  $('draw').hidden = !drawn || !!sealed[seat];
+  if (drawn) $('draw').textContent = 'Draw, both ' + (WORD[drawn] || '').toLowerCase() + '. Choose again.';
+  $('waitText').textContent = sealed[other] ? 'Opening…' : 'Sealed. Waiting for ' + NAME[other] + '.';
+}
+
+/* Draws, winners and new rounds. The database rules verify every one of these writes. */
+async function advance() {
+  if (working) { again = true; return; }
+  if (cur === undefined || history === undefined) return;
+  working = true;
+  try {
+    if (cur === null || history[cur]) {
+      await quiet(game.child('current').set(game.child('history').push().key));
+    } else if (sealed.moon && sealed.thaer) {
+      const id = cur;
+      const [m, t] = (await Promise.all(['moon','thaer'].map(s => game.child('rounds/' + id + '/hands/' + s).once('value')))).map(v => v.val());
+      if (id === cur && m && t) {
+        if (m === t) await quiet(rr().update({'hands/moon':null, 'hands/thaer':null, 'sealed/moon':null, 'sealed/thaer':null, drawn:m}));
+        else await quiet(game.child('history/' + id).set(BEATS[m] === t ? 'moon' : 'thaer'));
+      }
+    }
+  } catch (e) { setTimeout(advance, 1500); }
+  working = false;
+  if (again) { again = false; advance(); }
+}
+const changed = () => { render(); advance(); };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+async function envelope() {
+  const id = Object.keys(history).sort().pop(), key = 'bu-seen';
+  if (!id || shown === id || store.get(key) === id) return;
+  shown = id;
+  const winner = history[id], at = p => game.child('rounds/' + id + '/' + p).once('value');
+  let m, t, text;
+  try { [m, t, text] = (await Promise.all([at('hands/moon'), at('hands/thaer'), at('q/' + winner)])).map(v => v.val()); }
+  catch (e) { shown = null; setTimeout(envelope, 1500); return; }
+  const v = $('veil'), inner = el('div','in'), vs = el('div','vs');
+  for (const [k, c] of [['moon', m], ['thaer', t]]) { const d = el('div', null, NAME[k]); d.append(art(c), el('b', null, WORD[c] || '')); vs.appendChild(d); }
+  const title = el('h2','title', NAME[winner] + ' wins'); title.id = 'winTitle';
+  const env = el('div','env'); env.setAttribute('aria-hidden','true');
+  for (const c of ['back','letter','front','flap','wax']) env.appendChild(el('div', c, c === 'wax' ? '✦' : null));
+  const card = el('div','card', String(text)); card.dir = 'auto';
+  const next = el('button','btn','Next round'); next.id = 'next';
+  next.onclick = () => { store.set(key, id); v.hidden = true; };
+  inner.append(vs, title, env, card, next);
+  v.replaceChildren(inner);
+  v.hidden = false; v.scrollTop = 0;
+}
+
+game.child('history').on('value', v => { history = v.val() || {}; changed(); envelope(); }, readError);
+game.child('current').on('value', v => {
+  const id = v.val();
+  if (id !== cur) {
+    roundRefs.forEach(r => r.off());
+    cur = id; locked = {}; sealed = {}; drawn = null; pick = null; roundRefs = [];
+    if (cur) {
+      const watch = (path, fn) => { const ref = rr(path); roundRefs.push(ref); ref.on('value', s => { fn(s.val()); changed(); }, readError); };
+      watch('locked', x => locked = x || {});
+      watch('sealed', x => sealed = x || {});
+      watch('drawn', x => drawn = x);
+    }
+  }
+  changed();
+}, readError);
+game.child('presence').on('value', v => { online = v.val() || {}; render(); }, readError);
+firebase.database().ref('.info/connected').on('value', v => {
+  if (!v.val()) return;
+  const r = game.child('presence/' + seat);
+  r.onDisconnect().remove(); quiet(r.set(true));
+});
+
+async function submit(data, done) {
+  if (busy) return;
+  busy = true; render();
+  try { await rr().update(data); $('err').hidden = true; done(); }
+  catch (e) { fail('Not saved. Check your connection and the database rules.'); }
+  busy = false; changed();
+}
+$('q').value = store.get('bu-draft') || '';
+$('q').oninput = () => { store.set('bu-draft', $('q').value); render(); };
+$('compose').onsubmit = e => {
+  e.preventDefault();
+  const text = $('q').value.trim();
+  if (text && cur) submit({['q/' + seat]:text, ['locked/' + seat]:true}, () => { $('q').value = ''; store.set('bu-draft', ''); });
+};
+document.querySelectorAll('.hand').forEach(b => b.onclick = () => { pick = b.dataset.c; render(); });
+$('lockC').onclick = () => { if (pick) submit({['hands/' + seat]:pick, ['sealed/' + seat]:true}, () => { pick = null; }); };
+})();
+</script>
+</body>
+</html>
